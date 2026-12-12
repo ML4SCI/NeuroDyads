@@ -156,6 +156,13 @@ is separate from the model seed.
 - **Leave-one-dyad-out evaluation** — built into the training scripts' metric
   computation (grouped 5-NN and GMM metrics never train/test on the same
   dyad)
+- **Strictly inductive grouped cross-validation (leakage-free)** —
+  `CEBRATraining/run_inductive_cv.py` + `CEBRATraining/inductive_cv.py`
+  (fits channel z-scoring and the CEBRA or linear spherical-PCA encoder strictly
+  on training folds, projects held-out dyads/participants out of sample,
+  supports multi-seed consistency, balanced metrics, compute-device provenance,
+  alphanumeric participant IDs such as `59a`/`59b`, fold checkpointing, and
+  optional `--compare-transductive` leakage quantification)
 - **SVM comparisons** (one-vs-one linear/RBF vs. 5-NN reference, pairwise
   class separability) — `Evaluation/aq_delta6_svm_and_panels.py`
 - **Longitude/latitude embedding geometry** —
@@ -241,6 +248,13 @@ python PermutationControls/run_individual_aq_permutation_control.py --input-dir 
 python GenderStateRuns/audit_gender_metadata.py --demographics-xlsx /path/to/demographics.xlsx --speakerfirst-manifest "/path/to/Filtered CEBRA Inputs/fullband250/fullband250_manifest.csv" --out-dir results/gender_analysis
 python GenderStateRuns/run_gender_participant_states.py --input-dir "/path/to/Resampled250" --gender-json results/gender_analysis/gender_metadata_audit.json --out-dir results/participant_states
 python PermutationControls/run_state_permutation_control.py --input-dir "/path/to/Resampled250" --gender-json results/gender_analysis/gender_metadata_audit.json --out-dir results/state_perm --real-embedding results/participant_states/embedding.npy --perm-seeds 0 1 2
+
+# 6. Strictly inductive (leakage-free) grouped CV (dyad manifest or participant states)
+python CEBRATraining/run_inductive_cv.py --mode dyad-manifest --data-dir "/path/to/Filtered CEBRA Inputs/fullband250" --manifest "/path/to/Filtered CEBRA Inputs/fullband250/fullband250_manifest.csv" --target aq_magnitude --cv-strategy stratified_group_kfold --n-splits 5 --seeds 0 1 2 --compare-transductive --out-dir results/inductive_cv/dyad_aq_magnitude
+python CEBRATraining/run_inductive_cv.py --mode state-edfs --input-dir "/path/to/Resampled250" --gender-json results/gender_analysis/gender_metadata_audit.json --group-by dyad --cv-strategy logo --out-dir results/inductive_cv/participant_states_lodo
+
+# 7. Run automated synthetic tests (requires no private clinical EEG data)
+pytest -v tests/
 ```
 
 Permutation controls are checkpointed per seed, so rerunning a command skips

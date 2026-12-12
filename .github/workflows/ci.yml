@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install lightweight test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy scikit-learn pandas matplotlib "mne>=1.0" edfio openpyxl pytest
+
+      - name: Syntax check pipeline scripts and tests
+        run: |
+          python -m compileall -q \
+            CEBRATraining \
+            CEBRAInputs \
+            Preprocessing250Hz \
+            PermutationControls \
+            EmbeddingGeometry \
+            Evaluation \
+            GenderStateRuns \
+            tests
+
+      - name: CLI --help smoke checks
+        run: |
+          python CEBRATraining/run_inductive_cv.py --help
+          python CEBRATraining/run_250hz_rerun.py --help
+
+      - name: Run pytest suite
+        run: pytest -v tests/
