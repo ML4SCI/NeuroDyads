@@ -126,6 +126,10 @@ def main():
     ap.add_argument("--force", action="store_true",
                     help="Reprocess files even if the output already exists.")
     args = ap.parse_args()
+    if args.shard_count < 1:
+        ap.error("--shard-count must be at least 1")
+    if not 0 <= args.shard_index < args.shard_count:
+        ap.error("--shard-index must be between 0 and --shard-count - 1")
 
     mnos = load_source_module(args.source_script)
 
