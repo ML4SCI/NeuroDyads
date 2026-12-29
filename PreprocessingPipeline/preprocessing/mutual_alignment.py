@@ -16,7 +16,33 @@ def mutually_align_cuts(raw1, raw2):
     data1 = raw1.get_data().copy()
     data2 = raw2.get_data().copy()
 
-    # 1. Pad the shorter file with zeros
+    # 1. Insert zeros based on annotations
+    def insert_zeros(data, annotations):
+        """
+        Put the rejected time back where EEGLAB removed it.
+
+        EEGLAB has already dropped the rejected samples from the recording, so a
+        boundary marks the join and its duration is the length that was removed.
+        That much time has to be inserted at the join: writing zeros over the
+        samples that follow it overwrites good data and leaves everything after
+        the cut shifted in time.
+        """
+        offset = 0
+        for onset, duration in sorted(zip(annotations.onset, annotations.duration)):
+            n_samples = int(round(duration * sfreq))
+            if n_samples <= 0:
+                continue
+            start = int(round(onset * sfreq)) + offset
+            start = min(max(start, 0), data.shape[1])
+            zeros = np.zeros((data.shape[0], n_samples))
+            data = np.concatenate([data[:, :start], zeros, data[:, start:]], axis=1)
+            offset += n_samples
+        return data
+
+    data1 = insert_zeros(data1, raw1.annotations)
+    data2 = insert_zeros(data2, raw2.annotations)
+
+    # 2. Pad the shorter file with zeros
     max_len = max(data1.shape[1], data2.shape[1])
     if data1.shape[1] < max_len:
         pad = np.zeros((data1.shape[0], max_len - data1.shape[1]))
@@ -24,17 +50,6 @@ def mutually_align_cuts(raw1, raw2):
     if data2.shape[1] < max_len:
         pad = np.zeros((data2.shape[0], max_len - data2.shape[1]))
         data2 = np.concatenate([data2, pad], axis=1)
-
-    # 2. Insert zeros based on annotations
-    def insert_zeros(data, annotations):
-        for onset, duration in zip(annotations.onset, annotations.duration):
-            start = int(onset * sfreq)
-            stop = int((onset + duration) * sfreq)
-            data[:, start:stop] = 0
-        return data
-
-    data1 = insert_zeros(data1, raw1.annotations)
-    data2 = insert_zeros(data2, raw2.annotations)
 
     # 3. Identify zero regions
     zero_mask = np.all(data1 == 0, axis=0) | np.all(data2 == 0, axis=0)
