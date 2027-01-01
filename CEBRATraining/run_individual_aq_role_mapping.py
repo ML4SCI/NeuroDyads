@@ -97,7 +97,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-perms", type=int, default=200,
                     help="participant-level label permutations (decoder-level)")
-    ap.add_argument("--exclude-flagged", action="store_true", default=True)
+    ap.add_argument("--exclude-flagged", action=argparse.BooleanOptionalAction, default=True)
     args = ap.parse_args()
 
     out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)

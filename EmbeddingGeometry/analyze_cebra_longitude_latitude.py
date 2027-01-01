@@ -384,7 +384,7 @@ def parse_args(argv=None):
     p.add_argument("--compare-labels", default=None)
     p.add_argument("--compare-metadata", default=None)
     p.add_argument("--compare-name", default=None)
-    p.add_argument("--procrustes-align", action="store_true", default=True)
+    p.add_argument("--procrustes-align", action=argparse.BooleanOptionalAction, default=True)
     return p.parse_args(argv)
 
 
