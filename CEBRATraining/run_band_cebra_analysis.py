@@ -77,7 +77,7 @@ def main():
     ap.add_argument("--max-iterations", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-samples-per-file", type=int, default=None)
-    ap.add_argument("--exclude-flagged", action="store_true", default=True)
+    ap.add_argument("--exclude-flagged", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--gmm-kmax", type=int, default=6)
     args = ap.parse_args()
 

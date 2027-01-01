@@ -53,7 +53,7 @@ Expected interface of the source script (four names, all module-level):
 """
 from __future__ import annotations
 
-import argparse, csv, importlib.util, re, sys, warnings
+import argparse, csv, importlib.util, re, sys, time, warnings
 from pathlib import Path
 
 import numpy as np
@@ -200,10 +200,10 @@ def main():
             rows.append({"source": src.name, "output": dst.name, "dyad": d,
                          "participant": pid, "role": role, "sfreq": sf,
                          "n_channels_total": len(names), "n_eeg_channels_fitted": n_fit,
-                         "alpha_prominence_before_db": round(before, 3) if before else None,
-                         "alpha_prominence_after_db": round(after, 3) if after else None,
-                         "slope_before": round(slope_b, 3) if slope_b else None,
-                         "slope_after": round(slope_a, 3) if slope_a else None,
+                         "alpha_prominence_before_db": round(before, 3) if before is not None else None,
+                         "alpha_prominence_after_db": round(after, 3) if after is not None else None,
+                         "slope_before": round(slope_b, 3) if slope_b is not None else None,
+                         "slope_after": round(slope_a, 3) if slope_a is not None else None,
                          "rel_max_change": f"{rel:.3e}",
                          "changed": bool(rel > 1e-4),
                          "seconds": round(time.time() - t0, 1)})

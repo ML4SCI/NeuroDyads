@@ -140,8 +140,8 @@ def process_one(job):
             "mean_r_squared": round(float(np.nanmean(r2)), 4),
             "mean_fit_error": round(float(np.nanmean(err)), 4),
             "frac_fits_r2_below_0.9": round(float(np.mean(r2 < 0.9)), 4),
-            "alpha_prominence_raw_db": round(prom_raw, 3) if prom_raw else None,
-            "alpha_prominence_aperiodic_db": round(prom_ap, 3) if prom_ap else None,
+            "alpha_prominence_raw_db": round(prom_raw, 3) if prom_raw is not None else None,
+            "alpha_prominence_aperiodic_db": round(prom_ap, 3) if prom_ap is not None else None,
             "n_nonfinite_features": int(bad.sum()),
             "n_spectra_floored": n_bad_spectra, "n_dead_channels": dead_ch,
             "seconds": round(_t.time() - t0, 1)}
